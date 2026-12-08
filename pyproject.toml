@@ -25,6 +25,7 @@ classifiers = [
 dependencies = [
     'jupyter_server>=1.6',
     'jupyter_keepalive',
+    'tornado>=6.6.1',
 ]
 dynamic = ["version", "description", "authors", "urls", "keywords"]
 
