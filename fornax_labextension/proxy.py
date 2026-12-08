@@ -41,6 +41,16 @@ class ProxyHandler(JupyterHandler):
     def check_xsrf_cookie(self):
         return
 
+    def set_default_headers(self) -> None:
+        """Override the base class to prevent restrictive CSP headers.
+
+        ``JupyterHandler.set_default_headers`` injects
+        ``Content-Security-Policy: frame-ancestors 'none'`` (and similar
+        headers) which block the response from being rendered inside an
+        iframe.  We skip the base implementation entirely so the proxy
+        can serve content that JupyterLab embeds in a tab.
+        """
+
     def initialize(
         self,
         target_base: str,
@@ -113,6 +123,13 @@ class ProxyHandler(JupyterHandler):
                     old_prefix,
                     proxy_prefix if new_prefix is None else new_prefix,
                 )
+
+        # Ensure no restrictive framing headers survive — the base class,
+        # Tornado settings, or z2jh middleware may (re-)inject them.
+        for hdr in ("Content-Security-Policy",
+                    "Content-Security-Policy-Report-Only",
+                    "X-Frame-Options"):
+            self.clear_header(hdr)
 
         self.write(body)
         self.finish()

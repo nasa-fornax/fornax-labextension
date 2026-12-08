@@ -23,7 +23,8 @@ class FakeUpstreamHandler(RequestHandler):
             self.write("headers")
         elif path == "html":
             self.set_header("Content-Type", "text/html")
-            self.write('<link rel="stylesheet" href="/Tools/webspec-js/style.css">')
+            self.write(
+                '<link rel="stylesheet" href="/Tools/webspec-js/style.css">')
         elif path == "binary":
             self.set_header("Content-Type", "image/png")
             self.write(b"\x89PNG/Tools/webspec-js/image.png")
@@ -91,13 +92,11 @@ class ProxyHandlerTest(AsyncHTTPTestCase):
         response = self.fetch("/proxy/headers")
 
         self.assertEqual(response.code, 200)
-        # The upstream CSP value must not survive; JupyterHandler may add its
-        # own default CSP, so we check value rather than key presence.
-        csp_values = [
-            v for k, v in response.headers.get_all() if k == "Content-Security-Policy"
-        ]
-        for v in csp_values:
-            self.assertNotIn("default-src", v)
+        # Neither upstream nor framework-injected framing headers should
+        # appear — the proxy explicitly clears them before finishing.
+        self.assertNotIn("Content-Security-Policy", response.headers)
+        self.assertNotIn("Content-Security-Policy-Report-Only",
+                         response.headers)
         self.assertNotIn("X-Frame-Options", response.headers)
         self.assertEqual(response.headers["X-Custom-Header"], "preserved")
 
