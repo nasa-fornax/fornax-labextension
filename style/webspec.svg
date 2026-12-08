@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    
+    <!-- Solid Model: Continuum with an Emission Line -->
+    <path 
+        d="M 2 3 Q 4 13, 7 14 C 9 15, 9.5 5, 11 5 C 12.5 5, 13 18, 15 18 Q 18 21.5, 23 21.5" 
+        fill="none" 
+        stroke="#0d6efd" 
+        stroke-width="1.5" 
+        opacity="0.6" 
+    />
+    
+    <!-- Data Points & Error Bars -->
+    <g stroke="#0d6efd" stroke-width="1" stroke-linecap="round">
+        
+        <!-- P1: Early Continuum -->
+        <path d="M 3 4 L 3 10 M 2 7 L 4 7" />
+        <circle cx="3" cy="7" r="1.2" fill="#0d6efd" stroke="none" />
+
+        <!-- P2: Base of the Continuum -->
+        <path d="M 6 10.5 L 6 16.5 M 5 13.5 L 7 13.5" />
+        <circle cx="6" cy="13.5" r="1.2" fill="#0d6efd" stroke="none" />
+
+        <!-- P3: Rising into the emission line -->
+        <path d="M 8.5 7.5 L 8.5 13.5 M 7.5 10.5 L 9.5 10.5" />
+        <circle cx="8.5" cy="10.5" r="1.2" fill="#0d6efd" stroke="none" />
+
+        <!-- P4: Peak of the Emission Line -->
+        <path d="M 11 1.5 L 11 7.5 M 10 4.5 L 12 4.5" />
+        <circle cx="11" cy="4.5" r="1.2" fill="#0d6efd" stroke="none" />
+
+        <!-- P5: Falling from the line -->
+        <path d="M 13.5 10 L 13.5 16 M 12.5 13 L 14.5 13" />
+        <circle cx="13.5" cy="13" r="1.2" fill="#0d6efd" stroke="none" />
+
+        <!-- P6: High energy tail -->
+        <path d="M 16.5 16 L 16.5 22 M 15.5 19 L 17.5 19" />
+        <circle cx="16.5" cy="19" r="1.2" fill="#0d6efd" stroke="none" />
+
+        <!-- P7: Far tail / Background level -->
+        <path d="M 20.5 18.5 L 20.5 23.5 M 19.5 21 L 21.5 21" />
+        <circle cx="20.5" cy="21" r="1.2" fill="#0d6efd" stroke="none" />
+        
+    </g>
+</svg>

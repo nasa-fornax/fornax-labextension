@@ -15,6 +15,7 @@ import { Widget } from '@lumino/widgets';
 import { INotebookTracker } from '@jupyterlab/notebook';
 
 import fornaxSvg from '../style/fornax.svg';
+import webspecSvg from '../style/webspec.svg';
 import { executeUpdateNotebooks } from './handler';
 
 const baseUrl = PageConfig.getBaseUrl();
@@ -24,6 +25,11 @@ const hubBase = match ? match[1] : '/';
 const fornaxIcon = new LabIcon({
   name: 'fornax:icon',
   svgstr: fornaxSvg
+});
+
+const webspecIcon = new LabIcon({
+  name: 'fornax:webspec-icon',
+  svgstr: webspecSvg
 });
 
 // Hold a naviration item options //
@@ -372,6 +378,7 @@ export interface IWebTabOptions {
   url: string;
   launcher_category?: string;
   rank?: number; // Optional: controls the position in the launcher
+  icon?: LabIcon; // Optional: custom icon (default: fornaxIcon)
   proxy?: string; // Optional: proxy route name — loads via server-side proxy to bypass CSP
   proxyPath?: string; // Optional: specific file to load via proxy (default: '')
 }
@@ -388,7 +395,7 @@ export function createWebTabCommand(
 ): void {
   app.commands.addCommand(options.id, {
     label: options.label,
-    icon: fornaxIcon,
+    icon: options.icon ?? fornaxIcon,
     execute: () => {
       // Resolve the URL: use the server-side proxy when configured
       let targetUrl = options.url;
@@ -412,7 +419,7 @@ export function createWebTabCommand(
       const widget = new MainAreaWidget({ content: iframe });
       widget.id = `${options.id}-${Date.now()}`; // Ensure unique ID if opened multiple times
       widget.title.label = options.label;
-      widget.title.icon = fornaxIcon;
+      widget.title.icon = options.icon ?? fornaxIcon;
       widget.title.closable = true;
 
       // 3. Attach it to the main lab area
@@ -456,6 +463,7 @@ export function addCustomWebTabs(
       id: 'fornax:web-tab-webspec',
       label: 'WebSpec',
       url: 'https://heasarc.gsfc.nasa.gov/Tools/webspec-js/index-nohead.html',
+      icon: webspecIcon,
       proxy: 'webspec',
       proxyPath: 'index-nohead.html',
       launcher_category: 'Tools',
