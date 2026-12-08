@@ -23,7 +23,10 @@ import {
   // addUpdateNotebooksCommand
 } from './commands';
 import { DocsSearchWidget } from './search';
-import { setupLauncherDescriptions } from './kernels-info';
+import {
+  setupLauncherDescriptions,
+  setupToolsDescriptions
+} from './kernels-info';
 
 // Some variables //
 const PLUGIN_ID = 'fornax-labextension:plugin';
@@ -174,6 +177,7 @@ function activateFornaxExtension(
 
   // Setup the launcher descriptions for custom kernels
   setupLauncherDescriptions();
+  setupToolsDescriptions();
 }
 
 /**

@@ -3,6 +3,7 @@
 # 0.1.32
 
 - Add webspec tool.
+- Add info icons to the Tools too.
 
 # 0.1.31
 

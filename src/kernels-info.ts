@@ -130,3 +130,88 @@ export function setupLauncherDescriptions(): void {
   observer.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('wheel', removeTooltip, { passive: true });
 }
+
+export function setupToolsDescriptions(): void {
+  const toolDescriptions: { [label: string]: string } = {
+    'MAST schema browser':
+      'Browse the MAST database schema, including tables, columns, and descriptions for querying MAST data.',
+    WebSpec:
+      'Interactive X-ray spectral fitting tool from HEASARC. Simulate and fit X-ray spectra in the browser.'
+  };
+
+  const infoIconSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
+
+  let activeTooltip: HTMLDivElement | null = null;
+
+  const removeTooltip = () => {
+    if (activeTooltip) {
+      activeTooltip.remove();
+      activeTooltip = null;
+    }
+  };
+
+  const addDescriptions = () => {
+    const toolCards = document.querySelectorAll(
+      ".jp-LauncherCard[data-category='Tools']"
+    );
+
+    toolCards.forEach(card => {
+      const labelDiv = card.querySelector('.jp-LauncherCard-label');
+      const label = labelDiv?.textContent?.trim();
+      if (!labelDiv || !label) {
+        return;
+      }
+
+      const matchedDescription = Object.entries(toolDescriptions).find(
+        ([toolLabel]) => toolLabel.toLowerCase() === label.toLowerCase()
+      )?.[1];
+
+      if (
+        matchedDescription &&
+        !labelDiv.querySelector('.custom-kernel-info')
+      ) {
+        const infoIcon = document.createElement('div');
+        infoIcon.className = 'custom-kernel-info';
+        infoIcon.innerHTML = infoIconSvg;
+
+        infoIcon.addEventListener('click', (e: MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+          removeTooltip();
+
+          activeTooltip = document.createElement('div');
+          activeTooltip.className = 'custom-kernel-click-tooltip';
+          activeTooltip.innerHTML = matchedDescription;
+
+          const rect = infoIcon.getBoundingClientRect();
+          activeTooltip.style.top = `${rect.bottom + 8}px`;
+          activeTooltip.style.right = `${window.innerWidth - rect.right}px`;
+
+          document.body.appendChild(activeTooltip);
+
+          setTimeout(() => {
+            const clickOutsideListener = (docEvent: MouseEvent) => {
+              if (
+                activeTooltip &&
+                !activeTooltip.contains(docEvent.target as Node)
+              ) {
+                removeTooltip();
+                document.removeEventListener('click', clickOutsideListener);
+              }
+            };
+            document.addEventListener('click', clickOutsideListener);
+          }, 0);
+        });
+
+        labelDiv.appendChild(infoIcon);
+      }
+    });
+  };
+
+  const observer = new MutationObserver(() => {
+    requestAnimationFrame(() => addDescriptions());
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('wheel', removeTooltip, { passive: true });
+}
