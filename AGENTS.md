@@ -9,27 +9,30 @@ A JupyterLab 4 extension for the NASA Fornax science platform. Adds a Fornax men
   - `commands.ts` — Navigation commands, launcher items, custom web tabs, save override
   - `handler.ts` — Server API request helpers
   - `search.ts` — Docs search widget for the top menu bar
+  - `kernels-info.ts` — Launcher and tool info-icon descriptions and tooltips
   - `__tests__/` — Jest unit tests
 - `fornax_labextension/` — Python server extension
   - `__init__.py` — Extension registration and server extension loader
   - `activity.py` — CPU-based activity tracker (prevents idle culling)
+  - `proxy.py` — Reverse proxy handler for embedding external web apps in iframes (strips CSP headers)
 - `schema/plugin.json` — Menu structure definition (Fornax menu items)
 - `style/` — CSS and SVG assets
+- `tests/` — Python server-side tests (pytest)
 - `ui-tests/` — Playwright integration tests
 
 ## Tech stack
 
 - **Frontend**: TypeScript, JupyterLab 4 APIs (`@jupyterlab/*`, `@lumino/widgets`)
-- **Backend**: Python 3.10+, `jupyter_server`, `jupyter_keepalive`, Tornado, psutil
+- **Backend**: Python 3.11+, `jupyter_server`, `jupyter_keepalive`, Tornado, psutil
 - **Build**: `hatch` + `jupyter-builder` (Python), `jlpm` (JS/TS)
-- **Tests**: Jest (unit), Playwright/Galata (integration)
+- **Tests**: Jest (unit), pytest (server), Playwright/Galata (integration)
 
 ## Development commands
 
 ```bash
 # Install in dev mode (first time)
 python -m venv .venv && source .venv/bin/activate
-pip install --editable "."
+pip install --editable ".[dev]"
 jupyter-builder develop . --overwrite
 
 # Build after changes
