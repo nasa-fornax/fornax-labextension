@@ -34,7 +34,9 @@ def _jupyter_server_extension_points():
 def _load_jupyter_server_extension(server_app):
     """Load the Jupyter Server extension."""
     from .activity import setup_activity_tracker
+    from .proxy import register_proxy_handlers
 
     setup_activity_tracker(server_app)
+    register_proxy_handlers(server_app.web_app, server_app.log)
     name = "fornax_labextension"
     server_app.log.info(f"Registered {name} server extension")

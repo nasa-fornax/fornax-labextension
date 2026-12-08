@@ -1,5 +1,9 @@
 # Changelog
 
+# 0.1.32
+
+- Add webspec tool.
+
 # 0.1.31
 
 - Fix the vscode icon that disappeared when moving it under Tools.

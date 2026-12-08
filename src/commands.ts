@@ -372,6 +372,8 @@ export interface IWebTabOptions {
   url: string;
   launcher_category?: string;
   rank?: number; // Optional: controls the position in the launcher
+  proxy?: string; // Optional: proxy route name — loads via server-side proxy to bypass CSP
+  proxyPath?: string; // Optional: specific file to load via proxy (default: '')
 }
 
 /**
@@ -388,6 +390,13 @@ export function createWebTabCommand(
     label: options.label,
     icon: fornaxIcon,
     execute: () => {
+      // Resolve the URL: use the server-side proxy when configured
+      let targetUrl = options.url;
+      if (options.proxy) {
+        const proxyPath = options.proxyPath ?? '';
+        targetUrl = `${baseUrl}fornax-labextension/proxy/${options.proxy}/${proxyPath}`;
+      }
+
       // 1. Create an IFrame pointing to the URL
       const iframe = new IFrame({
         sandbox: [
@@ -397,7 +406,7 @@ export function createWebTabCommand(
           'allow-forms'
         ]
       });
-      iframe.url = options.url;
+      iframe.url = targetUrl;
 
       // 2. Wrap it in a MainAreaWidget
       const widget = new MainAreaWidget({ content: iframe });
@@ -442,6 +451,15 @@ export function addCustomWebTabs(
       url: 'https://mast.stsci.edu/schema_browser/#/?embed=FORNAX',
       launcher_category: 'Tools',
       rank: -100
+    },
+    {
+      id: 'fornax:web-tab-webspec',
+      label: 'WebSpec',
+      url: 'https://heasarc.gsfc.nasa.gov/Tools/webspec-js/index-nohead.html',
+      proxy: 'webspec',
+      proxyPath: 'index-nohead.html',
+      launcher_category: 'Tools',
+      rank: -99
     },
     {
       id: 'fornax:web-tab-fornax-docs',
