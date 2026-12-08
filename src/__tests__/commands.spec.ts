@@ -1,13 +1,32 @@
 import { ILauncher } from '@jupyterlab/launcher';
 import { JupyterFrontEnd } from '@jupyterlab/application';
-import { ICommandPalette, Dialog } from '@jupyterlab/apputils';
+import {
+  ICommandPalette,
+  Dialog,
+  IFrame,
+  MainAreaWidget
+} from '@jupyterlab/apputils';
 import { LabIcon } from '@jupyterlab/ui-components';
 import {
   addLauncherItems,
   CreateNavCommand,
   INavCommandOptions,
-  addCommandLinks
+  addCommandLinks,
+  addCustomWebTabs,
+  createWebTabCommand,
+  IWebTabOptions
 } from '../commands';
+
+jest.mock('@jupyterlab/coreutils', () => {
+  const original = jest.requireActual('@jupyterlab/coreutils');
+  return {
+    ...original,
+    PageConfig: {
+      ...original.PageConfig,
+      getBaseUrl: jest.fn(() => '/user/test/')
+    }
+  };
+});
 
 // Mock showDialog from @jupyterlab/apputils
 // This needs to be at the top-level.
@@ -16,6 +35,12 @@ jest.mock('@jupyterlab/apputils', () => {
   return {
     ...original,
     showDialog: jest.fn(),
+    IFrame: jest.fn().mockImplementation(() => ({ url: '' })),
+    MainAreaWidget: jest.fn().mockImplementation(({ content }) => ({
+      content,
+      id: '',
+      title: { label: '', icon: undefined, closable: false }
+    })),
     // Ensure Dialog (used for button types) is still available from the original module
     Dialog: original.Dialog
   };
@@ -23,6 +48,108 @@ jest.mock('@jupyterlab/apputils', () => {
 // Import the mocked version for easy typed access in tests
 import { showDialog } from '@jupyterlab/apputils';
 const mockShowDialog = showDialog as jest.MockedFunction<typeof showDialog>;
+
+describe('createWebTabCommand', () => {
+  let mockAddCommand: jest.Mock;
+  let mockPaletteAddItem: jest.Mock;
+  let mockLauncherAdd: jest.Mock;
+  let mockShellAdd: jest.Mock;
+  let mockApp: JupyterFrontEnd;
+  let mockPalette: ICommandPalette;
+  let mockLauncher: ILauncher;
+
+  beforeEach(() => {
+    mockAddCommand = jest.fn();
+    mockPaletteAddItem = jest.fn();
+    mockLauncherAdd = jest.fn();
+    mockShellAdd = jest.fn();
+    mockApp = {
+      commands: { addCommand: mockAddCommand },
+      shell: { add: mockShellAdd }
+    } as unknown as JupyterFrontEnd;
+    mockPalette = { addItem: mockPaletteAddItem } as unknown as ICommandPalette;
+    mockLauncher = { add: mockLauncherAdd } as unknown as ILauncher;
+    (IFrame as unknown as jest.Mock).mockClear();
+    (MainAreaWidget as unknown as jest.Mock).mockClear();
+  });
+
+  function executeCommand(options: IWebTabOptions): void {
+    createWebTabCommand(
+      mockApp,
+      mockPalette,
+      mockLauncher,
+      'Test Category',
+      options
+    );
+    mockAddCommand.mock.calls[0][1].execute();
+  }
+
+  it('resolves a proxy URL using the base URL and proxy path', () => {
+    executeCommand({
+      id: 'test:web-tab',
+      label: 'WebSpec',
+      url: 'https://example.com/index.html',
+      proxy: 'webspec',
+      proxyPath: 'index-nohead.html'
+    });
+
+    expect((IFrame as unknown as jest.Mock).mock.results[0].value.url).toBe(
+      '/user/test/fornax-labextension/proxy/webspec/index-nohead.html'
+    );
+  });
+
+  it('uses the raw URL when no proxy is configured', () => {
+    executeCommand({
+      id: 'test:web-tab',
+      label: 'Direct tab',
+      url: 'https://example.com/index.html'
+    });
+
+    expect((IFrame as unknown as jest.Mock).mock.results[0].value.url).toBe(
+      'https://example.com/index.html'
+    );
+  });
+
+  it('uses a custom icon for the command and widget title', () => {
+    const customIcon = new LabIcon({
+      name: 'test:custom-icon',
+      svgstr: '<svg></svg>'
+    });
+    executeCommand({
+      id: 'test:web-tab',
+      label: 'Custom tab',
+      url: 'https://example.com',
+      icon: customIcon
+    });
+
+    expect(mockAddCommand).toHaveBeenCalledWith(
+      'test:web-tab',
+      expect.objectContaining({ icon: customIcon })
+    );
+    const widget = (MainAreaWidget as unknown as jest.Mock).mock.results[0]
+      .value;
+    expect(widget.title.icon).toBe(customIcon);
+  });
+
+  it('uses the Fornax icon by default for the command and widget title', () => {
+    executeCommand({
+      id: 'test:web-tab',
+      label: 'Default tab',
+      url: 'https://example.com'
+    });
+
+    const commandIcon = mockAddCommand.mock.calls[0][1].icon;
+    const widget = (MainAreaWidget as unknown as jest.Mock).mock.results[0]
+      .value;
+    addCustomWebTabs(mockApp, mockPalette, mockLauncher, 'Test Category');
+    const fornaxIcon = mockAddCommand.mock.calls.find(
+      ([commandId]) => commandId === 'fornax:web-tab-fornax-docs'
+    )?.[1].icon;
+
+    expect(commandIcon).toBe(fornaxIcon);
+    expect(widget.title.icon).toBe(commandIcon);
+  });
+});
 
 describe('Fornax Commands', () => {
   describe('addLauncherItems', () => {

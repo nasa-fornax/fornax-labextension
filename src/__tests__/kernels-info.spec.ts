@@ -1,4 +1,7 @@
-import { setupLauncherDescriptions } from '../kernels-info';
+import {
+  setupLauncherDescriptions,
+  setupToolsDescriptions
+} from '../kernels-info';
 
 function createLauncherCard(category: string, title: string): HTMLDivElement {
   const card = document.createElement('div');
@@ -82,6 +85,67 @@ describe('launcher kernel descriptions', () => {
 
   it('closes the tooltip when the page is scrolled', async () => {
     const card = createLauncherCard('Notebook', 'Julia-1.10');
+    await waitForLauncherUpdate();
+    card
+      .querySelector('.custom-kernel-info')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(
+      document.querySelector('.custom-kernel-click-tooltip')
+    ).not.toBeNull();
+    window.dispatchEvent(new WheelEvent('wheel'));
+    expect(document.querySelector('.custom-kernel-click-tooltip')).toBeNull();
+  });
+});
+
+describe('launcher tools descriptions', () => {
+  beforeAll(() => {
+    setupToolsDescriptions();
+  });
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('adds one info icon to a matching Tools card, including after re-render', async () => {
+    const card = createLauncherCard('Tools', 'MAST schema browser');
+    await waitForLauncherUpdate();
+
+    expect(card.querySelectorAll('.custom-kernel-info')).toHaveLength(1);
+
+    card.appendChild(document.createElement('span'));
+    await waitForLauncherUpdate();
+    expect(card.querySelectorAll('.custom-kernel-info')).toHaveLength(1);
+  });
+
+  it('shows the matching description when its info icon is clicked', async () => {
+    const card = createLauncherCard('Tools', 'MAST schema browser');
+    await waitForLauncherUpdate();
+    card
+      .querySelector('.custom-kernel-info')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(
+      document.querySelector('.custom-kernel-click-tooltip')?.textContent
+    ).toBe(
+      'Browse the MAST database schema, including tables, columns, and descriptions for querying MAST data.'
+    );
+  });
+
+  it('does not add icons to non-Tools categories or unknown labels', async () => {
+    const otherCategoryCard = createLauncherCard(
+      'Notebook',
+      'MAST schema browser'
+    );
+    const unknownToolCard = createLauncherCard('Tools', 'Unknown tool');
+    await waitForLauncherUpdate();
+
+    expect(otherCategoryCard.querySelector('.custom-kernel-info')).toBeNull();
+    expect(unknownToolCard.querySelector('.custom-kernel-info')).toBeNull();
+  });
+
+  it('closes the tooltip when the page is scrolled', async () => {
+    const card = createLauncherCard('Tools', 'WebSpec');
     await waitForLauncherUpdate();
     card
       .querySelector('.custom-kernel-info')!
