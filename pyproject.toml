@@ -90,3 +90,6 @@ ignore = ["W002"]
 jupyter_server_extension = [
     "fornax_labextension"
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
