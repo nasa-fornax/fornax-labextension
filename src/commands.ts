@@ -499,25 +499,32 @@ export function addCustomWebTabs(
       rank: -199
     },
     {
+      id: 'fornax:web-tab-fornax-howtos',
+      label: 'How to Notebooks (Rendered)',
+      url: 'https://nasa-fornax.github.io/fornax-howtos/',
+      launcher_category: 'Fornax',
+      rank: -198
+    },
+    {
       id: 'fornax:web-tab-irsa-nb',
       label: 'IRSA Tutorials (Rendered)',
       url: 'https://caltech-ipac.github.io/irsa-tutorials/',
       launcher_category: 'Fornax',
-      rank: -198
+      rank: -195
     },
     {
       id: 'fornax:web-tab-heasarc-nb',
       label: 'HEASARC Tutorials (Rendered)',
       url: 'https://heasarc.github.io/heasarc-tutorials/',
       launcher_category: 'Fornax',
-      rank: -197
+      rank: -190
     },
     {
       id: 'fornax:web-tab-mast-nb',
       label: 'MAST Tutorials (Rendered)',
       url: 'https://spacetelescope.github.io/mast_notebooks/intro.html',
       launcher_category: 'Fornax',
-      rank: -196
+      rank: -185
     }
     // Just add more objects here as needed!
   ];
