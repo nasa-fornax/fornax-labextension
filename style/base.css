@@ -37,13 +37,14 @@
    Since we can't add a wrapper div via CSS alone, we use
    display:grid on jp-Launcher-content and place cwd + sections */
 
-.jp-Launcher-content {
+.jp-Launcher-content.jp-Launcher-content {
   display: grid !important;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: auto;
   gap: 10px;
   align-items: stretch;
   padding: 16px !important;
+  flex-direction: unset !important;
 }
 
 /* ── 2. CARD CONTAINER: scrollable column ─────────────────────── */
@@ -262,9 +263,20 @@
   grid-row: 4;
 }
 
+.jp-Launcher-section[data-section='Coding Agent'] {
+  order: 6;
+  grid-column: 3;
+  grid-row: 3;
+}
+
 /* Any unknown future sections */
 .jp-Launcher-section:not([data-section]) {
   order: 99;
+}
+
+.jp-Launcher-section.jp-Launcher-section-unknown {
+  grid-row: 5;
+  order: 90;
 }
 
 /* Hide notebook kernels containing "py-" in their arguments */

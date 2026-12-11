@@ -197,11 +197,26 @@ export function addLauncherStyles(app: JupyterFrontEnd) {
         });
     };
 
+    const knownSections = new Set([
+      'Fornax',
+      'Notebook',
+      'Tools',
+      'Other',
+      'Console',
+      'Jupytext',
+      'Firefly',
+      'Coding Agent'
+    ]);
+
     const tagSections = (): void => {
       document.querySelectorAll('.jp-Launcher-sectionTitle').forEach(title => {
         const section = title.closest('.jp-Launcher-section');
         if (section && title.textContent) {
-          section.setAttribute('data-section', title.textContent.trim());
+          const name = title.textContent.trim();
+          section.setAttribute('data-section', name);
+          if (!knownSections.has(name)) {
+            section.classList.add('jp-Launcher-section-unknown');
+          }
         }
       });
 
