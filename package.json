@@ -1,6 +1,6 @@
 {
     "name": "fornax-labextension",
-    "version": "0.1.33",
+    "version": "0.1.32",
     "description": "A JupyterLab extension for Fornax",
     "keywords": [
         "jupyter",
