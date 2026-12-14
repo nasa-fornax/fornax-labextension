@@ -1,5 +1,9 @@
 # Changelog
 
+<!-- <START NEW CHANGELOG ENTRY> -->
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 # 0.1.32
 
 - Add webspec tool.
@@ -161,6 +165,3 @@ First prototype that adds:
 - Add back the link to main dash board
 - Make Release Notes in a menu instead of submenu.
 
-<!-- <START NEW CHANGELOG ENTRY> -->
-
-<!-- <END NEW CHANGELOG ENTRY> -->
