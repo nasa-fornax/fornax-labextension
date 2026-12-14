@@ -164,4 +164,3 @@ First prototype that adds:
 
 - Add back the link to main dash board
 - Make Release Notes in a menu instead of submenu.
-
