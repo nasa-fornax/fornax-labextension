@@ -155,6 +155,10 @@ describe('Fornax Commands', () => {
   describe('addLauncherItems', () => {
     let mockLauncher: ILauncher;
     let mockAdd: jest.Mock;
+    let mockAddCommand: jest.Mock;
+    let mockExecute: jest.Mock;
+    let mockHasCommand: jest.Mock;
+    let mockApp: JupyterFrontEnd;
 
     beforeEach(() => {
       // Create a mock for the 'add' method of ILauncher
@@ -163,16 +167,42 @@ describe('Fornax Commands', () => {
       mockLauncher = {
         add: mockAdd
       } as unknown as ILauncher;
+      mockAddCommand = jest.fn();
+      mockExecute = jest.fn();
+      mockHasCommand = jest.fn().mockReturnValue(true);
+      mockApp = {
+        commands: {
+          addCommand: mockAddCommand,
+          execute: mockExecute,
+          hasCommand: mockHasCommand
+        }
+      } as unknown as JupyterFrontEnd;
     });
 
-    it('should call launcher.add three times', () => {
+    it('should add the Fornax links and XSpec viewer to the launcher', () => {
       // Call the function with the mocked launcher
-      addLauncherItems(mockLauncher);
+      addLauncherItems(mockApp, mockLauncher);
 
-      // Expect the 'add' method to have been called 4 times
-      expect(mockAdd).toHaveBeenCalledTimes(3);
+      expect(mockHasCommand).toHaveBeenCalledWith('xspec:open-viewer');
+      expect(mockAdd).toHaveBeenCalledTimes(4);
+
+      expect(mockAddCommand).toHaveBeenCalledWith(
+        'fornax:xspec-open-viewer',
+        expect.objectContaining({
+          label: 'XSpec Plot Tool',
+          icon: expect.anything()
+        })
+      );
+      mockAddCommand.mock.calls[0][1].execute();
+      expect(mockExecute).toHaveBeenCalledWith('xspec:open-viewer');
 
       // Optional: You can also check the arguments if needed
+      expect(mockAdd).toHaveBeenCalledWith(
+        expect.objectContaining({
+          command: 'fornax:xspec-open-viewer',
+          category: 'Tools'
+        })
+      );
       expect(mockAdd).toHaveBeenCalledWith(
         expect.objectContaining({ command: 'fornax:dashboard' })
       );
@@ -184,6 +214,18 @@ describe('Fornax Commands', () => {
       );
       expect(mockAdd).toHaveBeenCalledWith(
         expect.objectContaining({ command: 'fornax:introduction' })
+      );
+    });
+
+    it('does not add the XSpec launcher item when its command is unavailable', () => {
+      mockHasCommand.mockReturnValue(false);
+
+      addLauncherItems(mockApp, mockLauncher);
+
+      expect(mockAddCommand).not.toHaveBeenCalled();
+      expect(mockAdd).toHaveBeenCalledTimes(3);
+      expect(mockAdd).not.toHaveBeenCalledWith(
+        expect.objectContaining({ category: 'Tools' })
       );
     });
   });

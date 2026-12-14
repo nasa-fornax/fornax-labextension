@@ -154,7 +154,7 @@ function activateFornaxExtension(
   addCommandLinks(app);
 
   // Add Fornax Launcher items //
-  addLauncherItems(launcher);
+  addLauncherItems(app, launcher);
   addLauncherStyles(app);
 
   // Create Wrappers around keep-alive commands so we can

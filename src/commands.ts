@@ -146,9 +146,21 @@ export function CreateNavCommands(
 /*
 Add Launcher items
 Input:
+  - app: JupyterFrontEnd,
   - launcher: ILauncher,
 */
-export function addLauncherItems(launcher: ILauncher) {
+export function addLauncherItems(app: JupyterFrontEnd, launcher: ILauncher) {
+  const xspecTargetCommand = 'xspec:open-viewer';
+  const xspecLauncherCommand = 'fornax:xspec-open-viewer';
+  const hasXspecCommand = app.commands.hasCommand(xspecTargetCommand);
+  if (hasXspecCommand) {
+    app.commands.addCommand(xspecLauncherCommand, {
+      label: 'XSpec Plot Tool',
+      icon: webspecIcon,
+      execute: () => app.commands.execute(xspecTargetCommand)
+    });
+  }
+
   // add link to user guide
   launcher.add({
     command: 'fornax:introduction',
@@ -170,6 +182,13 @@ export function addLauncherItems(launcher: ILauncher) {
     category: 'Fornax',
     rank: -900
   });
+  if (hasXspecCommand) {
+    launcher.add({
+      command: xspecLauncherCommand,
+      category: 'Tools',
+      rank: -98
+    });
+  }
 }
 
 /*

@@ -10,6 +10,7 @@
 - Add info icons to the Tools too.
 - Fix launcher grid alignment when non-registered cards are added.
 - Add a tab for how-to notebooks.
+- Add xspec plotting to Tools.
 - Regular maintenance.
 
 # 0.1.31
