@@ -305,7 +305,7 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: var(--jp-ui-font-color2) !important;
+  color: #f37626 !important;
   cursor: pointer !important; /* Updated to pointer here */
   flex-shrink: 0 !important; /* Prevent icon from squishing */
   width: 16px !important; /* Force exact width */
